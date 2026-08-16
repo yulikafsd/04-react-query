@@ -9,9 +9,11 @@ A responsive React web application built with TypeScript and Vite that allows us
 ## 🛠️ Tech Stack & Tools
 
 - **React 18** — UI library
+- **@tanstack/react-query** — Server-state management, data caching, and background synchronization
 - **TypeScript** — Static typing
 - **Vite** — Fast frontend build tool
 - **Axios** — Promise-based HTTP client for API requests
+- **React Paginate** — Component for client/server pagination
 - **React Hot Toast** — Elegant notifications for empty inputs and zero results
 - **CSS Modules** — Scoped component styling
 - **Modern Normalize** — Consistent cross-browser base styles
@@ -19,6 +21,8 @@ A responsive React web application built with TypeScript and Vite that allows us
 ## ✨ Features
 
 - **Movie Search**: Search for movies in real-time using TMDB API integration.
+- **Server Pagination**: Smooth navigation between pages with `React Paginate` and `keepPreviousData` from TanStack Query.
+- **Server State Management**: Asynchronous data caching and request state tracking handled via `@tanstack/react-query`.
 - **Form Action & Validation**: Form processing with empty input detection and `react-hot-toast` alerts.
 - **Interactive Modal**: View detailed movie info (backdrop image, overview, release date, rating) in a React Portal modal (`createPortal`).
 - **Keyboard & Click Accessibility**: Modal closes on `Escape` key press, backdrop click, or close button click. Scroll is locked while modal is open.
@@ -26,6 +30,7 @@ A responsive React web application built with TypeScript and Vite that allows us
     - Displays a `Loader` indicator while fetching data.
     - Displays an `ErrorMessage` component on HTTP failure.
     - Displays `MovieGrid` only when movies are found.
+    - Displays `Pagination` only when total pages count is greater than 1.
 - **Clean Environment Variables**: Securely handles API authentication via `VITE_TMDB_TOKEN`.
 
 ## 📂 Project Structure
@@ -48,6 +53,9 @@ src/
 │   ├── MovieModal/
 │   │   ├── MovieModal.module.css
 │   │   └── MovieModal.tsx
+│   ├── Pagination/
+│   │   ├── Pagination.module.css
+│   │   └── Pagination.tsx
 │   └── SearchBar/
 │       ├── SearchBar.module.css
 │       └── SearchBar.tsx
@@ -77,13 +85,13 @@ vite.config.ts
 1. Clone the repository:
 
     ```bash
-    git clone [https://github.com/yulikafsd/03-react-movies.git](https://github.com/yulikafsd/03-react-movies.git)
+    git clone [https://github.com/yulikafsd/04-react-query.git](https://github.com/yulikafsd/04-react-query.git)
     ```
 
 2. Navigate to the project directory:
 
     ```bash
-    cd 03-react-movies
+    cd 04-react-query
     ```
 
 3. Install dependencies:
