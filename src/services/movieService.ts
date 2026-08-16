@@ -1,7 +1,7 @@
 import axios from 'axios';
 import { type Movie } from '../types/movie';
 
-interface FetchMoviesResponse {
+export interface FetchMoviesResponse {
     page: number;
     results: Movie[];
     total_pages: number;
@@ -24,20 +24,28 @@ const tmdbClient = axios.create({
     },
 });
 
-export default async function fetchMovies(newQuery: string): Promise<Movie[]> {
+export default async function fetchMovies(
+    newQuery: string,
+    page: number = 1,
+): Promise<FetchMoviesResponse> {
     if (!newQuery.trim()) {
-        return [];
+        return {
+            page: 1,
+            results: [],
+            total_pages: 0,
+            total_results: 0,
+        };
     }
 
     try {
         const { data } = await tmdbClient.get<FetchMoviesResponse>(
             '/search/movie',
             {
-                params: { query: newQuery.trim() },
+                params: { query: newQuery.trim(), page },
             },
         );
 
-        return data.results;
+        return data;
     } catch (error) {
         if (axios.isAxiosError<ApiErrorResponse>(error)) {
             console.error(

@@ -1,6 +1,7 @@
 /* Libs */
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import toast, { Toaster } from 'react-hot-toast';
+import { useQuery, keepPreviousData } from '@tanstack/react-query';
 
 /* Components */
 import SearchBar from '../SearchBar/SearchBar';
@@ -8,6 +9,7 @@ import Loader from '../Loader/Loader';
 import MovieGrid from '../MovieGrid/MovieGrid';
 import ErrorMessage from '../ErrorMessage/ErrorMessage';
 import MovieModal from '../MovieModal/MovieModal';
+import Pagination from '../Pagination/Pagination';
 
 /* Types and services */
 import { type Movie } from '../../types/movie';
@@ -17,50 +19,45 @@ import fetchMovies from '../../services/movieService';
 import styles from './App.module.css';
 
 function App() {
-    const [movies, setMovies] = useState<Movie[]>([]);
-    const [isLoading, setIsLoading] = useState(false);
-    const [isError, setIsError] = useState(false);
+    const [query, setQuery] = useState<string>('');
+    const [currentPage, setCurrentPage] = useState<number>(1);
     const [selectedMovie, setSelectedMovie] = useState<Movie | null>(null);
 
-    const handleSearch = async (query: string) => {
-        // Reset isError
-        if (isError) {
-            setIsError(false);
+    const handleSearch = (newQuery: string) => {
+        if (newQuery.trim() === '') {
+            toast.error('Please enter a search query.');
+            return;
         }
-
-        // Show loader
-        setIsLoading(true);
-
-        // Clear previous search results
-        setMovies([]);
-
-        try {
-            // Fetch new data
-            const result = await fetchMovies(query);
-
-            // Empty movies if no results and inform user
-            if (result.length === 0) {
-                toast.error('No movies found for your request.');
-                setMovies([]);
-                return;
-            }
-
-            // Set movies if result > 0
-            setMovies(result);
-        } catch (error) {
-            // Inform user if smth went wrong
-            toast.error('Failed to fetch movies. Please try again.');
-
-            //Show ErrorMessage
-            setIsError(true);
-        } finally {
-            // Hide loader
-            setIsLoading(false);
-        }
+        setQuery(newQuery);
+        setCurrentPage(1);
     };
+
+    const { data, isLoading, isFetching, isError } = useQuery({
+        queryKey: ['movies', query, currentPage],
+        queryFn: () => fetchMovies(query, currentPage),
+        enabled: query.trim() !== '',
+        placeholderData: keepPreviousData,
+    });
+
+    useEffect(() => {
+        if (
+            !isFetching &&
+            data &&
+            data.total_results === 0 &&
+            query.trim() !== ''
+        ) {
+            toast.error('No movies found for your request.', {
+                id: 'no-movies',
+            });
+        }
+    }, [data, query, isFetching]);
 
     const openModal = (movie: Movie) => setSelectedMovie(movie);
     const closeModal = () => setSelectedMovie(null);
+
+    const movies: Movie[] = data?.results || [];
+    const totalPages: number = data?.total_pages || 0;
+    const hasPages = totalPages > 1;
 
     return (
         <div className={styles.app}>
@@ -68,6 +65,13 @@ function App() {
             <SearchBar onSubmit={handleSearch} />
             {isLoading && <Loader />}
             {isError && <ErrorMessage />}
+            {hasPages && (
+                <Pagination
+                    totalPages={totalPages}
+                    currentPage={currentPage}
+                    onPageChange={(page: number) => setCurrentPage(page)}
+                />
+            )}
             {movies.length > 0 && (
                 <MovieGrid onSelect={openModal} movies={movies} />
             )}
